@@ -8,7 +8,7 @@
       %ol.result-list{ data: { controller: "selection" } }
         - @result.packages.each do |package|
           %li
-            = link_to url_for(request.query_parameters.merge(pkg: package.name)), "aria-current": ("true" if package == @package),
+            = link_to current_path_with(pkg: package.name), "aria-current": ("true" if package == @package),
               data: { turbo_frame: "package", turbo_action: "advance", action: "selection#pick" } do
               %strong= mark_words(package.name, @words)
               %span.muted= mark_words(package.summary, @words)

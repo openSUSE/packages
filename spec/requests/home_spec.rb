@@ -62,6 +62,16 @@ RSpec.describe "Home page" do
     expect(response.body).to include('<option selected="selected" value="leap-16.0">', '<option selected="selected" value="aarch64">')
   end
 
+  it "links only to its own website, whatever the query parameters are" do
+    51.times { Package.create!(name: format("vim-plugin-%02d", it), builds: [ { repo: "tw", distro: "tumbleweed", arch: "noarch" } ]) }
+
+    get "/?q=vim&host=evil.example&protocol=javascript&script_name=//evil.example&only_path=false"
+
+    links = Nokogiri::HTML(response.body).css(".result-list a, .pagination a").map { it["href"] }
+    expect(links.size).to eq(51)
+    expect(links).to all(start_with("/?"))
+  end
+
   it "selects the architecture of a Linux client when nothing is remembered" do
     Repository.create!(key: "tw-oss", distribution: distribution("tumbleweed"), project: "openSUSE:Factory", name: "oss",
       base_url: "https://example.org/tw", arches: %w[aarch64 x86_64])

@@ -138,6 +138,14 @@ RSpec.describe "Show pages" do
     expect(response).to redirect_to("/python3.13-requests")
   end
 
+  it "redirects the old package address only to its own website" do
+    get "/packages/%2Fevil.example"
+    expect(response).to redirect_to("http://www.example.com/%2Fevil.example")
+
+    get "/packages/a%20b"
+    expect(response).to redirect_to("http://www.example.com/a%20b")
+  end
+
   it "lists the programs and the configuration files of all builds" do
     get package_path("python3.13-requests")
     expect(response.body).not_to include("<dt>Programs</dt>", "<dt>Config</dt>")

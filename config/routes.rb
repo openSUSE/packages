@@ -15,8 +15,9 @@ Rails.application.routes.draw do
   # The landing page loads the text of an advisory, and the entries of a changelog, from these pages.
   resources :advisories, only: :show
   resources :changelogs, only: :show
-  # The old address of the package page, for links and bookmarks.
-  get "packages/:name", to: redirect { |params, request| [ "/#{params[:name]}", request.query_string.presence ].compact.join("?") },
+  # The old address of the package page, for links and bookmarks. The name is escaped,
+  # because /packages/%2Fexample.org would otherwise redirect to another website.
+  get "packages/:name", to: redirect { |params, request| [ "/#{ERB::Util.url_encode(params[:name])}", request.query_string.presence ].compact.join("?") },
     format: false, constraints: { name: %r{[^/]+} }
 
   namespace :api do

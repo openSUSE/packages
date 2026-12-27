@@ -2,7 +2,7 @@
 - if pages > 1
   %nav.pagination
     - if page > 1
-      = link_to "Previous", url_for(request.query_parameters.merge(page: page - 1)), data: { turbo_action: "advance" }
+      = link_to "Previous", current_path_with(page: page - 1), data: { turbo_action: "advance" }
     %span Page #{page} of #{pages}
     - if page < pages
-      = link_to "Next", url_for(request.query_parameters.merge(page: page + 1)), data: { turbo_action: "advance" }
+      = link_to "Next", current_path_with(page: page + 1), data: { turbo_action: "advance" }
