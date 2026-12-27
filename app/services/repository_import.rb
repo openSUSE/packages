@@ -22,7 +22,7 @@ class RepositoryImport
   # The package fields that come from the repository with the highest priority.
   METADATA = %i[name summary description license url group app].freeze
   # The build fields from primary.xml that the catalog stores.
-  BUILD_FIELDS = %i[name arch epoch version release build_time location checksum checksum_type source_rpm vendor
+  BUILD_FIELDS = %i[name arch epoch version release build_time location checksum source_rpm
     package_size installed_size files].freeze
 
   include ActiveSupport::NumberHelper

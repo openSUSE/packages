@@ -19,24 +19,24 @@ RSpec.describe Repodata do
       )
     end
 
-    it "reads the checksum, source RPM, vendor, group, sizes and the listed files in /etc and the bin directories, without directories" do
+    it "reads the checksum, source RPM, group, sizes and the listed files in /etc and the bin directories, without directories" do
       expect(packages(fixture).first).to include(
-        checksum: "p1", checksum_type: "sha256", source_rpm: "vim-9.1.1-1.1.src.rpm", vendor: "openSUSE",
+        checksum: "p1", source_rpm: "vim-9.1.1-1.1.src.rpm",
         group: "Productivity/Editors/Other", package_size: 1000, installed_size: 3000, files: [ "/usr/bin/vim", "/etc/vimrc.local" ]
       )
       expect(packages(fixture).last).not_to include(:files)
     end
 
-    it "reads an empty source RPM, vendor and group, and the group Unspecified, as nil" do
+    it "reads an empty source RPM and group, and the group Unspecified, as nil" do
       xml = fixture.read.sub("<rpm:group>Productivity/Editors/Other</rpm:group>", "<rpm:group>Unspecified</rpm:group>")
       expect(described_class.to_enum(:each_package, StringIO.new(xml), "primary.xml").first).to include(group: nil)
 
-      xml = fixture.read.sub("<rpm:vendor>openSUSE</rpm:vendor>", "<rpm:vendor/>")
+      xml = fixture.read
         .sub("<rpm:sourcerpm>vim-9.1.1-1.1.src.rpm</rpm:sourcerpm>", "<rpm:sourcerpm></rpm:sourcerpm>")
         .sub("<rpm:group>Productivity/Editors/Other</rpm:group>", "<rpm:group/>")
 
       expect(described_class.to_enum(:each_package, StringIO.new(xml), "primary.xml").first)
-        .to include(vendor: nil, source_rpm: nil, group: nil)
+        .to include(source_rpm: nil, group: nil)
     end
 
     it "reads gzip and zstd files" do

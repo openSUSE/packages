@@ -44,15 +44,15 @@ RSpec.describe RepositoryImport do
       arches: %w[noarch x86_64], error: nil, locked_at: nil)
   end
 
-  it "stores the source RPM, vendor, checksum, sizes and listed files of each build, and the group of the package" do
+  it "stores the source RPM, checksum, sizes and listed files of each build, and the group of the package" do
     stub_repodata("primary.xml")
 
     described_class.new(repository).call
 
     vim = Package.find_by(name_key: "vim")
     expect(vim.group).to eq("Productivity/Editors/Other")
-    expect(vim.builds.max_by(&:build_time)).to have_attributes(checksum: "p2", checksum_type: "sha256", source_rpm: "vim-9.1.2-1.1.src.rpm",
-      vendor: "openSUSE", package_size: 1000, installed_size: 3000, files: [ "/usr/bin/vim", "/etc/vimrc.local" ])
+    expect(vim.builds.max_by(&:build_time)).to have_attributes(checksum: "p2", source_rpm: "vim-9.1.2-1.1.src.rpm",
+      package_size: 1000, installed_size: 3000, files: [ "/usr/bin/vim", "/etc/vimrc.local" ])
     expect(Package.find_by(name_key: "vim-data").builds.first).to have_attributes(source_rpm: "vim-9.1.2-1.1.src.rpm", files: [])
   end
 

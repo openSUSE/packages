@@ -211,11 +211,11 @@ module Repodata
   # SAX handler for primary.xml. It builds no XML tree, so the long provides
   # and requires lists of packages such as the kernel stay cheap.
   class PrimaryHandler < Nokogiri::XML::SAX::Document
-    TEXT = %w[name arch summary description url license group vendor sourcerpm checksum].freeze
+    TEXT = %w[name arch summary description url license group sourcerpm checksum].freeze
     # The keys in the package hash that differ from the element name.
     KEYS = { "sourcerpm" => :source_rpm }.freeze
     # Elements that can be empty. Their key is nil then.
-    OPTIONAL = %w[url group vendor sourcerpm].freeze
+    OPTIONAL = %w[url group sourcerpm].freeze
 
     def initialize(on_package)
       super()
@@ -234,7 +234,6 @@ module Repodata
       # primary.xml also lists the directories of the files, which the catalog skips.
       when "file" then @text = +"" unless values["type"] == "dir"
       when *TEXT
-        @package[:checksum_type] = values["type"] if name == "checksum"
         @text = +"" if @package && !@package.key?(key(name))
       end
     end

@@ -57,7 +57,7 @@ The repository data that the catalog stores:
 
 | Data | Source | Where |
 | --- | --- | --- |
-| Source RPM, vendor, checksum, package size, installed size | `primary.xml` | Each build |
+| Source RPM, checksum, package size, installed size | `primary.xml` | Each build |
 | Files in `/etc` and in bin directories | `primary.xml` | Each build |
 | RPM group | `primary.xml` | Package |
 | AppStream name, summary, description, categories, keywords, screenshots, icon | `appdata.xml`, `appdata-icons.tar.gz` | Package |
