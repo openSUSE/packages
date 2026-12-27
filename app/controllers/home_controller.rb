@@ -18,7 +18,10 @@ class HomeController < ApplicationController
     # by an architecture: the selection, else the remembered one, else a default.
     # "any openSUSE" is no distribution, so only the detail pane offers it.
     @search_distros = @distributions.reject(&:shared?)
-    @distro = remembered(:distro).presence_in(@search_distros.map(&:key))
+    # The updates of a third-party repository link here with "any openSUSE". That searches
+    # all distributions once, and keeps the remembered distribution.
+    @any_distro = params[:distro] == Distribution::ANY
+    @distro = remembered(:distro).presence_in(@search_distros.map(&:key)) unless @any_distro
     @arch = preferred_arch(ARCHES, remembered(:arch))
     remember_search if params.key?(:q)
     @query = PackageSearch.clean(params[:q])
@@ -110,6 +113,7 @@ class HomeController < ApplicationController
   # cookie holds at most 4 KB, so each value is cut to 100 characters.
   def remember_search
     session[:search] = request.query_parameters.slice("q", "page", "pkg").transform_values { it.to_s.first(100) }
+    session[:search]["distro"] = Distribution::ANY if @any_distro
   end
 
   # The selection in the request, which a cookie then remembers. Without one,

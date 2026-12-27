@@ -62,6 +62,22 @@ RSpec.describe "Home page" do
     expect(response.body).to include('<option selected="selected" value="leap-16.0">', '<option selected="selected" value="aarch64">')
   end
 
+  it "searches all distributions for any openSUSE, and keeps the remembered distribution" do
+    distribution("any")
+    distribution("leap-16.0")
+    Package.create!(name: "code", builds: [ { repo: "vscode", distro: "any", arch: "x86_64" } ])
+    Package.create!(name: "vim", builds: [ { repo: "leap-oss", distro: "leap-16.0", arch: "x86_64" } ])
+    get root_path(distro: "leap-16.0")
+
+    get root_path(q: "code", pkg: "code", distro: "any")
+    expect(response.body).to include("sudo zypper install code", '<input type="hidden" name="distro" value="any"')
+    get package_path("code")
+    expect(response.body).to include(%(href="/?distro=any&amp;pkg=code&amp;q=code"))
+
+    get root_path(q: "vim")
+    expect(response.body).to include('<option selected="selected" value="leap-16.0">')
+  end
+
   it "links only to its own website, whatever the query parameters are" do
     51.times { Package.create!(name: format("vim-plugin-%02d", it), builds: [ { repo: "tw", distro: "tumbleweed", arch: "noarch" } ]) }
 

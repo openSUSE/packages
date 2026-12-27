@@ -13,6 +13,7 @@
           = hidden_field_tag :q, @query, id: nil
           = hidden_field_tag :page, params[:page], id: nil if params[:page]
           = hidden_field_tag :pkg, @package.name, id: nil
+          = hidden_field_tag :distro, Distribution::ANY, id: nil if @any_distro
           %h3 Install on
           = form.select :install, @distro_choices.map { [ it.name, it.key ] },
             { selected: @install_distro, disabled: @distro_choices.map(&:key) - @build_distros }, "aria-label": "Distribution"
