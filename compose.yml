@@ -13,10 +13,6 @@ services:
       start_period: 10s
   redis:
     image: redis:8
-    # Sidekiq and the cache share one Redis. When memory is full, volatile-lru removes
-    # only keys with an expiry time: the cache keys, not the Sidekiq keys.
-    # Use the same policy in production.
-    command: [ "redis-server", "--maxmemory-policy", "volatile-lru" ]
     ports: [ "127.0.0.1:6379:6379" ]
 
 volumes:

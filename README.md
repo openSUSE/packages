@@ -21,7 +21,7 @@ Subscribe to the latest updates in a feed reader with the Atom feed. You can lim
 
 - Ruby 4.0.10
 - MongoDB 8.0, as a replica set
-- Redis, for Sidekiq and the production cache
+- Redis, for Sidekiq
 - Google Chrome or Chromium, for the system specs
 
 ## Start the application
@@ -82,7 +82,7 @@ In development and test, dotenv loads the variables from `.env`. If you need oth
 | Variable | Purpose | Default |
 | --- | --- | --- |
 | `MONGODB_URI` | Database in development and production | `mongodb://localhost:27017/packages_<environment>` |
-| `REDIS_URL` | Sidekiq and the production cache | `redis://localhost:6379/1` |
+| `REDIS_URL` | Sidekiq | `redis://localhost:6379/1` |
 | `SECRET_KEY_BASE` | Signs and encrypts cookies, required in production | None |
 | `OBS_USERNAME`, `OBS_PASSWORD` | Login for the OBS API, only for `bin/rails obs:devel_projects` | None |
 | `OBS_API_URL` | OBS API for `bin/rails obs:devel_projects` | `https://api.opensuse.org` |

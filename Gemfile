@@ -11,11 +11,10 @@ gem "propshaft"
 gem "importmap-rails"
 gem "turbo-rails"
 gem "stimulus-rails"
-gem "haml-rails"
+gem "haml"
 
 # Storage and jobs
 gem "mongoid"
-gem "redis"
 gem "sidekiq"
 gem "sidekiq-cron"
 gem "zstd-ruby"

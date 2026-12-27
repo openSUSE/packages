@@ -13,5 +13,7 @@ module Packages
     config.load_defaults 8.1
     config.autoload_lib(ignore: %w[assets tasks])
     config.active_job.queue_adapter = :sidekiq
+    # The app caches only over HTTP, not in Rails.cache.
+    config.cache_store = :null_store
   end
 end
