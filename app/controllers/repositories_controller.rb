@@ -12,8 +12,8 @@ class RepositoriesController < ApplicationController
 
   def show
     @repository = Repository.find_by(key: params[:key])
-    @page = [ params[:page].to_i, 1 ].max
-    @filter = params[:q].to_s.strip.first(PackageSearch::MAX_QUERY_LENGTH)
+    @page = PackageSearch.page_number(params[:page])
+    @filter = PackageSearch.clean(params[:q])
     packages = Package.where("builds.repo" => @repository.key)
     packages = packages.where(name_key: /#{Regexp.escape(Package.key_for(@filter))}/) if @filter.present?
     # Without a filter, the count that the last import stored, if there is one.

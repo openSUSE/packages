@@ -46,6 +46,17 @@ RSpec.describe SigningKey do
       expect(key).to be_expired
     end
 
+    it "raises its own error on a key that is cut off anywhere" do
+      signature = certification(fingerprint[-16..], 2_000_000, 100)
+      bytes = packet(6, body) + packet(13, "Test") + signature
+
+      (1...bytes.bytesize).each do |size|
+        described_class.new(armor(bytes.byteslice(0, size)))
+      rescue SigningKey::Error
+        # The page shows that the key cannot be read.
+      end
+    end
+
     it "raises on a key that it cannot read" do
       expect { described_class.new("garbage") }.to raise_error(SigningKey::Error, "no public key block")
       expect { described_class.new(armor(packet(13, "only a user ID"))) }.to raise_error(SigningKey::Error, "no public key")

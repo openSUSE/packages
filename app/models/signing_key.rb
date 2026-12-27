@@ -17,6 +17,9 @@ class SigningKey
     base64 = block.split(/^\r?\n/, 2).last.lines.reject { it.start_with?("=") }.join
     read(base64.unpack1("m"))
     raise Error, "no public key" unless fingerprint
+  rescue EOFError, NoMethodError, TypeError, ArgumentError => e
+    # A truncated or damaged packet ends before the data that its length announces.
+    raise Error, "damaged key: #{e.message}"
   end
 
   def expired? = expires_at.present? && expires_at < Time.current

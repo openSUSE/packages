@@ -94,6 +94,14 @@ RSpec.describe "Show pages" do
     expect(response.body).to include(%(0<span class="unit"> packages</span>))
   end
 
+  it "answers a huge page number and a NUL character in the filter of a repository" do
+    Repository.create!(key: "tw", distribution: distribution("tumbleweed"), project: "p", name: "n", base_url: "https://example.org/tw")
+
+    get "/repositories/tw?page=99999999999999999999&q=vi%00m"
+
+    expect(response).to have_http_status(:ok)
+  end
+
   it "shows how to add a repository with zypper" do
     get repository_path(repository)
 

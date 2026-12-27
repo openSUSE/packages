@@ -72,6 +72,18 @@ RSpec.describe "Home page" do
     expect(links).to all(start_with("/?"))
   end
 
+  it "answers a huge page number and a NUL character in the query" do
+    distribution("tumbleweed")
+    Package.create!(name: "vim", builds: [ { repo: "tw", distro: "tumbleweed", arch: "noarch" } ])
+
+    get "/?q=vim&page=99999999999999999999"
+    expect(response).to have_http_status(:ok)
+    get "/?q=vi%00m"
+    expect(response.body).to include("sudo zypper install vim")
+    get "/api/v1/packages?page=99999999999999999999"
+    expect(response).to have_http_status(:ok)
+  end
+
   it "selects the architecture of a Linux client when nothing is remembered" do
     Repository.create!(key: "tw-oss", distribution: distribution("tumbleweed"), project: "openSUSE:Factory", name: "oss",
       base_url: "https://example.org/tw", arches: %w[aarch64 x86_64])

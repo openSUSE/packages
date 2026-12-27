@@ -7,6 +7,8 @@
 class PackageSearch
   PER_PAGE = 20
   MAX_PER_PAGE = 100
+  # MongoDB cannot skip more documents than a 64-bit integer holds.
+  MAX_PAGE = 1_000_000
   MAX_QUERY_LENGTH = 100
   # ponytail: each of the ranked queries returns at most this many names, so total is too low for broad terms. Move to $search (phase 2) for exact counts.
   CANDIDATES = 500
@@ -27,7 +29,7 @@ class PackageSearch
     @query = self.class.clean(query)
     @distro = distro.to_s.presence
     @arch = arch.to_s.presence
-    @page = [ page.to_i, 1 ].max
+    @page = self.class.page_number(page)
     @per_page = per_page.to_i.clamp(1, MAX_PER_PAGE)
   end
 
@@ -40,8 +42,11 @@ class PackageSearch
     Result.new(packages: page_keys.filter_map { by_key[it] }, total: keys.size, page: @page, per_page: @per_page)
   end
 
-  # The query as the search uses it: without outer spaces, and cut to MAX_QUERY_LENGTH.
-  def self.clean(query) = query.to_s.strip.first(MAX_QUERY_LENGTH)
+  # The query as the search uses it: without outer spaces and NUL
+  # characters, which MongoDB refuses in a pattern, and cut to MAX_QUERY_LENGTH.
+  def self.clean(query) = query.to_s.delete("\0").strip.first(MAX_QUERY_LENGTH)
+
+  def self.page_number(page) = page.to_i.clamp(1, MAX_PAGE)
 
   def self.rank(query_key, file_keys, prefix_keys, token_keys, other_keys)
     by_length = ->(key) { [ key.length, key ] }
