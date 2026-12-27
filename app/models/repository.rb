@@ -81,12 +81,16 @@ class Repository
       distribution.update!(name: attrs[:name], url: attrs[:url], position:, end_of_life: attrs[:end_of_life], rolling: attrs[:rolling].present?)
       repos.map do |repo|
         repository = find_or_initialize_by(key: repo[:key])
-        repository.update!(
+        repository.assign_attributes(
           distribution:, project: repo[:project], name: repo[:name],
           priority: repo.fetch(:priority, 0), tier: repo.fetch(:tier, "official"),
           base_url: repo[:url] || "#{config[:base_url]}/#{repo[:path]}",
           public_url: repo[:url] || "#{config[:public_url]}/#{repo[:path]}"
         )
+        # The import writes these fields into the packages, so it must not skip an unchanged repomd.xml.
+        repository.repomd_checksum = nil if (repository.changed & %w[distro tier priority]).any?
+        repository.release_metadata(priority: repository.priority_was) if repository.persisted? && repository.priority_changed?
+        repository.save!
         repository
       end
     end
@@ -167,6 +171,18 @@ class Repository
     self.class.where(id: id).update_all("$unset" => { locked_at: true })
   end
 
+  # Lets the next imports choose the metadata, such as the description, of the
+  # packages of this repository that match the filter and have metadata of its
+  # priority. The other repositories with these packages import again, because
+  # the catalog does not store the metadata of each repository.
+  # ponytail: an import of another repository that runs now stores its checksum again. Then the metadata waits for its next publish.
+  def release_metadata(filter = {}, priority: self.priority)
+    packages = { **filter, "builds.repo" => key, "metadata_priority" => priority }
+    others = Package.collection.distinct("builds.repo", packages) - [ key ]
+    Package.collection.update_many(packages, { "$unset" => { "metadata_priority" => true }, "$set" => { "builds.$[].digest" => nil } })
+    self.class.where(:key.in => others).update_all(repomd_checksum: nil)
+  end
+
   # Removes the builds of this repository from the packages with the given
   # name keys, or from all packages, and deletes the packages that have no
   # builds left. Returns the number of changed and of deleted packages.
@@ -174,6 +190,7 @@ class Repository
     return [ 0, 0 ] if name_keys&.empty?
 
     named = { "name_key" => { "$in" => name_keys } } if name_keys
+    release_metadata(named || {})
     changed = Package.collection.update_many(named || { "builds.repo" => key }, { "$pull" => { "builds" => { "repo" => key } } }).modified_count
     deleted = Package.collection.delete_many({ **named, "builds" => { "$size" => 0 } }).deleted_count
     [ changed, deleted ]

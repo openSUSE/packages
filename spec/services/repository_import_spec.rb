@@ -331,4 +331,20 @@ RSpec.describe RepositoryImport do
 
     expect(described_class.new(repository).call).to eq(:locked)
   end
+
+  it "takes the metadata from the other repositories after the repository that supplied it drops the package" do
+    devel = Repository.create!(key: "devel", distribution: distribution("tumbleweed"), project: "editors", name: "tw",
+      base_url: "https://example.org/devel", priority: -10, tier: "devel")
+    stub_repodata("primary.xml")
+    described_class.new(repository).call
+    stub_repodata("primary.xml", checksum: "devel", content: file_fixture("repodata/primary.xml").read.gsub("Vi IMproved", "Vi from devel"))
+    described_class.new(devel).call
+    expect(Package.find_by(name_key: "vim").summary).to start_with("Vi IMproved")
+
+    repository.destroy
+    expect(described_class.new(devel).call).to eq(:imported)
+
+    expect(Package.find_by(name_key: "vim")).to have_attributes(summary: start_with("Vi from devel"), metadata_priority: -10)
+    expect(described_class.new(devel).call).to eq(:unchanged)
+  end
 end

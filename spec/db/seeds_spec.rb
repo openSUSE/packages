@@ -57,4 +57,19 @@ RSpec.describe "db/seeds.rb" do
     expect { Rails.application.load_seed }.to raise_error(Repodata::Error)
     expect(Repository.pluck(:key)).to eq([ "old" ])
   end
+
+  it "imports a repository again after a change of its tier or priority, and releases its metadata" do
+    seed
+    vscode = Repository.find_by(key: "vscode")
+    tumbleweed = Repository.find_by(key: "tumbleweed-oss")
+    vscode.update!(tier: "official", priority: 5, repomd_checksum: "a")
+    tumbleweed.update!(repomd_checksum: "b")
+    Package.create!(name: "code", metadata_priority: 5, builds: [ { repo: "vscode", arch: "x86_64", digest: "d" } ])
+
+    seed
+
+    expect(vscode.reload).to have_attributes(tier: "third-party", priority: -10, repomd_checksum: nil)
+    expect(tumbleweed.reload.repomd_checksum).to eq("b")
+    expect(Package.find_by(name_key: "code").metadata_priority).to be_nil
+  end
 end
