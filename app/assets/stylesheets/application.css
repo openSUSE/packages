@@ -168,7 +168,6 @@ mark { background: color-mix(in srgb, #f2c94c 18%, transparent); color: inherit;
 .repo-line { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .repo-name { font-weight: 600; text-decoration: none; }
 .repo-meta { color: var(--muted); font-size: 0.85rem; }
-.repo-meta .download { margin-right: 0.6rem; }
 /* One line: the file name gets an ellipsis, the size stays whole. min-width: 0 lets the grid cell and the link shrink. */
 .download-row { display: flex; align-items: baseline; gap: 0.4em; min-width: 0; }
 .download-row .download { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

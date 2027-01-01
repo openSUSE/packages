@@ -1,0 +1,5 @@
+-# The Download row of a facts list: a link for each build that has a file. With installed, the installed size follows the download size.
+- links = builds.sort_by(&:arch).filter_map { download_link(it, repositories[it.repo], installed: local_assigns[:installed]) }
+- if links.any?
+  %dt Download
+  %dd= safe_join(links.map { tag.div(it, class: "download-row") })

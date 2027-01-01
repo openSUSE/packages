@@ -16,17 +16,17 @@ module ApplicationHelper
   # and architecture of the update. noarch is no choice there.
   def update_search_path(name, distro, arch) = root_path({ q: name, pkg: name, distro:, arch: arch.presence_in(HomeController::ARCHES) }.compact)
 
-  # A link to the RPM file of a build, with the text, by default the file name,
+  # A link to the RPM file of a build, with the file name
   # and the size of the file after it. Nothing if the build has no file path
   # or its repository is gone. With installed, the size after the install follows,
   # which the stylesheet hides on mobile.
-  def download_link(build, repository, text: nil, installed: false)
+  def download_link(build, repository, installed: false)
     url = build.download_url(repository) or return
     file = File.basename(url)
-    link = link_to text || file, url, class: "download", title: "Download #{file}", "aria-label": "Download #{file}", data: { turbo_frame: "_top" }
+    link = link_to file, url, class: "download", title: "Download #{file}", "aria-label": "Download #{file}", data: { turbo_frame: "_top" }
     return link unless build.package_size
 
-    installed_size = tag.span(" · #{number_to_human_size(build.installed_size)} installed", class: "installed") if installed && build.installed_size
+    installed_size = tag.span(" · installed size: #{number_to_human_size(build.installed_size)}", class: "installed") if installed && build.installed_size
     safe_join([ link, tag.span(safe_join([ number_to_human_size(build.package_size), installed_size ]), class: "size") ], " ")
   end
 
@@ -129,10 +129,17 @@ module ApplicationHelper
     url.to_s.match?(%r{\Ahttps?://}i)
   end
 
+  # When the newest of these builds was built, as a relative date after a dot, or nil if that is unknown.
+  def released_tag(builds)
+    released = builds.filter_map(&:build_time).max
+    tag.span(safe_join([ "· ", time_tag(released) ]), class: "muted") if released
+  end
+
+  # A relative date, such as 3 days ago, with the exact date as its tooltip.
   def time_tag(time)
     return "" unless time
 
     words = time_ago_in_words(time)
-    tag.time(time.future? ? "in #{words}" : "#{words} ago", datetime: time.utc.iso8601, title: time.utc.iso8601)
+    tag.time(time.future? ? "in #{words}" : "#{words} ago", datetime: time.utc.iso8601, title: time.utc.strftime("%Y-%m-%d %H:%M UTC"))
   end
 end

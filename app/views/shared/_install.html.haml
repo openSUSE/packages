@@ -10,8 +10,7 @@
     %dt Version
     %dd
       = build.version_release
-      - if build.build_time
-        %span.muted · #{time_tag(build.build_time)}
+      = released_tag([ build ])
   %dt Repository
   %dd
     = link_to build.repo, repository_path(build.repo), data: { turbo_frame: "_top" }
@@ -21,9 +20,6 @@
   - if local_assigns[:source_url]
     %dt Source
     %dd= link_to build.source_name, source_url, title: "Source package on the Open Build Service", data: { turbo_frame: "_top" }
-  - links = downloads.sort_by(&:arch).filter_map { download_link(it, repositories[it.repo], installed: local_assigns[:installed]) }
-  - if links.any?
-    %dt Download
-    %dd= safe_join(links.map { tag.div(it, class: "download-row") })
+  = render "shared/downloads", builds: downloads, repositories:, installed: local_assigns[:installed]
 - if changelog
   = render "shared/changelog", changelog:, title: "Package Changelog", lazy: local_assigns[:lazy]

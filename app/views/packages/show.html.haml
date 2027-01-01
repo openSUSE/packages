@@ -54,13 +54,11 @@
             - repositories.each do |repo, versions|
               - latest = versions.first
               - build = latest.first
-              - released = latest.filter_map(&:build_time).max
               %li
                 .repo-line
                   %span
                     %strong= build.version_release
-                    - if released
-                      %span.muted · #{time_tag(released)}
+                    = released_tag(latest)
                   -# Some distributions have a repository for each architecture. The pills tell their rows apart.
                   %span= safe_join(latest.map(&:arch).uniq.sort.map { badge(it) }, " ")
                 = render "shared/install", name: @package.name, build:, builds: latest, downloads: latest, repositories: @repositories,
@@ -72,4 +70,6 @@
                       - versions.drop(1).each do |builds|
                         %li
                           = builds.first.version_release
-                          = render "builds", builds:
+                          = released_tag(builds)
+                          %dl.facts.properties
+                            = render "shared/downloads", builds:, repositories: @repositories, installed: true

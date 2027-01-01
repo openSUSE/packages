@@ -178,7 +178,7 @@ RSpec.describe "Show pages" do
     package.builds.first.update!(installed_size: 2048)
     get package_path("python3.13-requests")
     expect(response.body).to match(%r{<dt>Group</dt>\s*<dd>Development/Languages/Python</dd>})
-    expect(response.body).to include(%(<span class="size">1 KB<span class="installed"> · 2 KB installed</span></span>))
+    expect(response.body).to include(%(<span class="size">1 KB<span class="installed"> · installed size: 2 KB</span></span>))
   end
 
   it "lists the 5 newest advisories of a package, linked to their pages" do
@@ -251,6 +251,8 @@ RSpec.describe "Show pages" do
 
     expect(response.body.index("2.32.4-1.1")).to be < response.body.index("1 older version")
     expect(response.body.index("1 older version")).to be < response.body.index("2.32.3-1.2")
+    # An older version has the same download row as the newest one.
+    expect(response.body.split("1 older version").last).to match(%r{<dt>Download</dt>\s*<dd><div class="download-row"><a [^>]*>python3.13-requests-2.32.3-1.2.noarch.rpm</a>})
   end
 
   it "does not link a homepage that is not http or https" do
