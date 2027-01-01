@@ -59,6 +59,22 @@ RSpec.describe PackageSearch do
     expect(names("office", distro: "tumbleweed")).to eq([])
   end
 
+  it "finds the packages that an advisory for a CVE released, in the selected distribution" do
+    # vim also has a Tumbleweed build, but the advisory is not for Tumbleweed.
+    Package.named("vim").builds.create!(repo: "leap-update", distro: "leap-16.0", arch: "x86_64", version: "1", release: "1")
+    Repository.create!(key: "leap-update", distribution: distribution("leap-16.0"), project: "openSUSE:Leap:16.0", name: "update",
+      base_url: "https://example.org/leap", arches: %w[x86_64])
+    Advisory.create!(repo: "leap-update", advisory_id: "1", references: [ { "type" => "cve", "id" => "CVE-2026-23948" } ],
+      packages: [ { "name" => "vim" }, { "name" => "libreoffice" } ])
+    Advisory.create!(repo: "leap-update", advisory_id: "2", references: [ { "type" => "cve", "id" => "CVE-2026-2394" } ],
+      packages: [ { "name" => "nano" } ])
+
+    expect(names("CVE-2026-23948")).to eq(%w[libreoffice vim])
+    expect(names("cve-2026-23948", distro: "leap-16.0")).to eq(%w[libreoffice vim])
+    expect(names("CVE-2026-23948", distro: "tumbleweed")).to eq([])
+    expect(names("CVE-2026-9999")).to eq([])
+  end
+
   it "pages the results" do
     result = described_class.new("vim", page: 2, per_page: 3).call
 

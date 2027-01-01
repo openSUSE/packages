@@ -5,6 +5,7 @@ This is a minimal version of software.opensuse.org. You can use it to search and
 Features:
 
 - Search the packages of the official openSUSE repositories, the OBS devel projects and third-party repositories.
+- Search for a CVE number to find the packages that a patch advisory for this CVE released. Tumbleweed has no advisories.
 - Get the zypper command that installs a package on your distribution and architecture.
 - See the latest patch advisories and new versions on the front page.
 

@@ -25,6 +25,8 @@ class Advisory
   index({ issued_at: -1 })
   # For Advisory.latest of some repositories.
   index({ repo: 1, issued_at: -1 })
+  # For the CVE search of PackageSearch.
+  index({ "references.id" => 1 })
 
   # { advisory => Changelog } of the source RPM of the first package of each
   # advisory, where the catalog has the build of that version in the repository.

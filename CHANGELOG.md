@@ -2,6 +2,10 @@
 
 This file lists the notable changes to the package catalog, newest first.
 
+## 2027-01
+
+- A search for a CVE number, such as CVE-2026-23948, lists the packages that a patch advisory for this CVE released.
+
 ## 2026-12
 
 - The catalog has openSUSE Slowroll and the devel:kubic project.

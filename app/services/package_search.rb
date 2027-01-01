@@ -2,6 +2,8 @@
 # Results rank in this order: exact name, a command or file with exactly the
 # name or path of the query, name prefix, match inside the name (name_tokens),
 # a file below the path of the query, then the $text score over name and summary.
+# A CVE number, such as CVE-2026-23948, returns only the packages that an advisory
+# for this CVE released, in the order of their names.
 # An empty query returns all packages that match the filters, in the order of
 # their names.
 class PackageSearch
@@ -17,6 +19,7 @@ class PackageSearch
   BIN_DIRS = %w[/usr/bin /usr/sbin /bin /sbin].freeze
   # A path query that leads only into one of these, such as /usr/b while the user types, matches most packages.
   TOP_DIRS = [ *BIN_DIRS, "/etc", "/usr" ].map { "#{it}/" }.freeze
+  CVE = /\ACVE-\d{4}-\d+\z/i
 
   Result = Data.define(:packages, :total, :page, :per_page)
   # The fields that the API shows. The home page loads fewer.
@@ -66,11 +69,21 @@ class PackageSearch
   def offset = (@page - 1) * @per_page
 
   def ranked_keys
+    return cve_keys if @query.match?(CVE)
+
     key = Package.key_for(@query)
     tokens = key.split(/[\s\-_.+]+/).reject(&:empty?)
     prefix = name_keys(name_key: /\A#{Regexp.escape(key)}/)
     token = tokens.empty? ? [] : name_keys(name_tokens: { "$all" => tokens.map { /\A#{Regexp.escape(it)}/ } })
     self.class.rank(key, file_keys, prefix, token, path_keys + text_keys)
+  end
+
+  # The packages that an advisory for the CVE of the query released, in the repositories of the distribution.
+  # ponytail: misses CVEs that only a changelog names, as in Tumbleweed, which has no advisories. Extract the CVEs of the changelogs in the import if users miss them.
+  def cve_keys
+    advisories = Advisory.where("references.id" => @query.upcase)
+    advisories = advisories.where(:repo.in => Repository.where(distro: @distro).pluck(:key)) if @distro
+    name_keys(name_key: { "$in" => advisories.distinct("packages.name").map { Package.key_for(it) } })
   end
 
   # The packages with a build that has the file of the query, such as
