@@ -12,6 +12,14 @@
     For commercial SUSE products, such as SUSE Linux Enterprise, use the
     = succeed "." do
       = link_to "SCC package search", "https://scc.suse.com/psearch", target: "_blank", rel: "noopener"
+  %p.muted
+    For container images, use the
+    = link_to "openSUSE Registry", "https://registry.opensuse.org/", target: "_blank", rel: "noopener"
+    or, from SUSE, the
+    = link_to "SUSE Registry", "https://registry.suse.com/", target: "_blank", rel: "noopener"
+    and the
+    = succeed "." do
+      = link_to "Rancher application collection", "https://apps.rancher.io/", target: "_blank", rel: "noopener"
   -# A change of the selection reloads only the results frame.
   = form_with url: root_path, method: :get, class: "search updates-filter",
     data: { controller: "search", action: "change->search#submit" } do |form|
