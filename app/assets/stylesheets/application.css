@@ -106,18 +106,17 @@ mark { background: color-mix(in srgb, #f2c94c 18%, transparent); color: inherit;
 .updates-filter .feed { display: flex; }
 .updates-filter .feed .icon { margin: 0; }
 .updates { list-style: none; padding: 0; margin: 0; }
-.updates li { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.updates > li { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
 .updates .muted { display: block; font-size: 0.85rem; }
 .updates .fixes { color: var(--muted); font-size: 0.85rem; }
 /* Small advisory and changelog toggles under each update, without the lines of the detail pane. */
-.updates .more summary { padding: 0.25rem 0 0; font-size: 0.85rem; font-weight: normal; color: var(--accent); }
-/* There and in the builds of the package page, the arrow follows the text. */
-:is(.updates, .repo-list) .more summary { display: inline-flex; }
-:is(.updates, .repo-list) .more summary::after { margin-left: 0.2rem; }
+.updates .more > summary { padding: 0.25rem 0 0; font-size: 0.85rem; font-weight: normal; color: var(--accent); }
+/* There and in the builds of the package page, only the text and the arrow open the toggle, not the whole row. */
+:is(.updates, .repo-list) .more > summary { display: inline-flex; }
 /* The toggles side by side. The content of the open one fills a line below them. */
 .toggles { display: flex; flex-wrap: wrap; column-gap: 1rem; }
-.toggles details { display: contents; }
-.toggles details::details-content { order: 1; flex-basis: 100%; }
+.toggles > details { display: contents; }
+.toggles > details::details-content { order: 1; flex-basis: 100%; }
 .detail h2 a { text-decoration: none; }
 /* An arrow after the text of the link to the package page. */
 .details-link .icon { margin-left: 0.3em; }
@@ -194,18 +193,27 @@ mark { background: color-mix(in srgb, #f2c94c 18%, transparent); color: inherit;
 h1 .badge { font-size: 0.9rem; }
 .size { color: var(--muted); font-size: 0.85rem; }
 
-/* A changelog, closed by default, with a chevron that turns down when it is open. */
+/* A changelog, closed by default, with a chevron after the text that turns down when it is open. */
 /* In the detail pane, a row between lines. */
 .detail .more { border-top: 1px solid var(--line); }
 .detail .more:last-child { border-bottom: 1px solid var(--line); }
-.more summary { display: flex; align-items: center; gap: 0.4rem; padding: 1rem 0; cursor: pointer; font-weight: 600; list-style: none; }
-.more summary::-webkit-details-marker { display: none; }
-.more summary::after { content: ""; margin-left: auto; margin-right: 0.3rem; width: 0.45rem; height: 0.45rem;
+.more > summary { display: flex; align-items: center; gap: 0.4rem; padding: 1rem 0; cursor: pointer; font-weight: 600; list-style: none; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::after { content: ""; margin: 0 0.3rem 0 0.2rem; width: 0.45rem; height: 0.45rem;
   border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: -45deg; transition: rotate 0.15s; }
-.more[open] summary::after { rotate: 45deg; }
+.more[open] > summary::after { rotate: 45deg; }
 .detail .more[open] { padding-bottom: 0.5rem; }
 .detail .size::before { content: "· "; }
 .more .entry { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
 .more .entry:last-child { border-bottom: 0; }
 .more .entry p { margin: 0.25rem 0; }
-.more pre { margin: 0.25rem 0 0; white-space: pre-wrap; font-size: 0.85rem; }
+/* The list items of a changelog entry or an advisory. They keep their line breaks. Each depth moves to the right. */
+.items { list-style: disc; margin: 0; padding: 0 0 0 1.1rem; font-size: 0.95rem; }
+.items li { margin-top: 0.2rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.items li::marker { color: var(--muted); }
+.items .plain { list-style: none; margin-top: 0.5rem; margin-left: -1.1rem; }
+.items .depth-0 { margin-top: 0.5rem; font-weight: 500; }
+.items .depth-1 { margin-left: 1.1rem; }
+.items .depth-2 { margin-left: 2.2rem; }
+.items .depth-3 { margin-left: 3.3rem; }
+.rest summary { margin-top: 0.5rem; cursor: pointer; font-size: 0.85rem; color: var(--accent); }

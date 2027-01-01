@@ -1,6 +1,6 @@
 -# How to get a build: the detail pane of the search and each repository on the package page show it.
 -# builds give the install script and downloads the files. With version, a Version row comes first.
--# With stacked, the values go below their labels on narrow screens. With lazy, the changelog loads when it opens.
+-# With stacked, the values go below their labels on narrow screens.
 -# With source_url, a Source row links the source package. With installed, the installed size follows the download size.
 - if (note = tier_note(build.tier))
   %p.note= note
@@ -21,5 +21,3 @@
     %dt Source
     %dd= link_to build.source_name, source_url, title: "Source package on the Open Build Service", data: { turbo_frame: "_top" }
   = render "shared/downloads", builds: downloads, repositories:, installed: local_assigns[:installed]
-- if changelog
-  = render "shared/changelog", changelog:, title: "Package Changelog", lazy: local_assigns[:lazy]

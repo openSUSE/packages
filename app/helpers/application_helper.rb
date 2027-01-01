@@ -66,6 +66,9 @@ module ApplicationHelper
     return text if words.empty?
 
     pattern = Regexp.new("(#{words.map { Regexp.escape(it) }.join("|")})", Regexp::IGNORECASE)
+    # Most parts of a long changelog have no match.
+    return text unless text.to_s.match?(pattern)
+
     # split puts the matches of the group at the odd indexes.
     safe_join(text.to_s.split(pattern).each_with_index.map { |part, i| i.odd? ? tag.mark(part) : part })
   end
@@ -105,8 +108,9 @@ module ApplicationHelper
   # A web address does not end with a punctuation mark.
   REFERENCE = %r{\b(?:(https?://[^\s<>"']*[^\s<>"'.,;:!?)\]])|(?:bsc|bnc)#(\d+)|boo#(\d+)|(CVE-\d{4}-\d+)|gh#([\w.-]+/[\w.-]+)#(\d+))}i
 
-  # The text, escaped, with each reference as a link that opens in a new tab.
-  def link_references(text)
+  # The text, escaped, with each reference as a link that opens in a new tab,
+  # and with the words marked as in mark_words.
+  def link_references(text, words = [])
     text = text.to_s
     parts = []
     position = 0
@@ -118,10 +122,38 @@ module ApplicationHelper
       elsif cve then "https://www.suse.com/security/cve/#{cve.upcase}/"
       else "https://github.com/#{repo}/issues/#{issue}"
       end
-      parts << text[position...match.begin(0)] << link_to(reference, url, target: "_blank", rel: "nofollow noopener")
+      parts << mark_words(text[position...match.begin(0)], words) << link_to(mark_words(reference, words), url, target: "_blank", rel: "nofollow noopener")
       position = match.end(0)
     end
-    safe_join(parts << text[position..])
+    safe_join(parts << mark_words(text[position..], words))
+  end
+
+  # The start of a list item in the text of a changelog or an advisory, such as "  * ".
+  TEXT_ITEM = /\A([ \t]*)[-*+][ \t]+/
+  # How many lines of a text show before the toggle, and how many the toggle hides at least.
+  TEXT_LINES = 15
+  TEXT_MIN_REST = 5
+
+  # The list items of a text: [ [ depth, text ] ]. The depth is 0 to 3,
+  # or nil for a paragraph outside the list, which is text before the first item, or
+  # text without an indent after an empty line. The text has no bullet and keeps its
+  # line breaks, without the indent of the item.
+  def text_items(text)
+    items = text.to_s.lines.slice_when { |before, line| line.match?(TEXT_ITEM) || (before.blank? && line.match?(/\A\S/)) }.map do |first, *others|
+      bullet = first.match(TEXT_ITEM)
+      indent = /\A[ \t]{0,#{bullet.to_s.size}}/
+      [ bullet && ((bullet[1].size + 1) / 2).clamp(0, 3), [ first.sub(TEXT_ITEM, ""), *others.map { it.sub(indent, "") } ].join.rstrip ]
+    end
+    items.reject { |_, item| item.empty? }
+  end
+
+  # [ shown, rest ]: the items that start in the first TEXT_LINES lines, and the others.
+  # ponytail: never cuts inside an item, so one very long item shows completely. Cut by lines if that occurs often.
+  def split_items(items)
+    lines = 0
+    shown = items.take_while { |_, text| lines < TEXT_LINES && (lines += text.lines.size) }
+    rest = items.drop(shown.size)
+    rest.sum { |_, text| text.lines.size } < TEXT_MIN_REST ? [ items, [] ] : [ shown, rest ]
   end
 
   # Only http and https links, because package metadata comes from the repositories.

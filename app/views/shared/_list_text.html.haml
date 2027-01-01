@@ -1,0 +1,10 @@
+-# The text of a changelog entry or an advisory as a list. The lines after the first ones of a long text are in a closed toggle.
+-# words are marked in the text. The toggle is open if it holds one of open_words.
+- words = local_assigns.fetch(:words, [])
+- open_words = local_assigns.fetch(:open_words, [])
+- shown, rest = split_items(text_items(text))
+= render "shared/text_items", items: shown, words:
+- if rest.any?
+  %details.rest{ open: rest.any? { |_, item| open_words.any? { |word| item.downcase.include?(word.downcase) } } }
+    %summary= pluralize(rest.sum { |_, item| item.lines.size }, "more line")
+    = render "shared/text_items", items: rest, words:

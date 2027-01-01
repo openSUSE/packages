@@ -230,7 +230,7 @@ RSpec.describe "Show pages" do
     expect(response.body).to include("<strong>2.32.3-1.2</strong>", "· <time", "2 months ago",
       "sudo zypper install python3.13-requests", "<dt>Repository</dt>", "<dt>Download</dt>",
       "python3.13-requests-2.32.3-1.2.noarch.rpm", "2 KB", %(<span class="badge noarch">noarch</span>), "Package Changelog", %(src="/changelogs/#{changelog.id}"))
-    expect(response.body).not_to include("- Update to 2.32.3", "not officially supported")
+    expect(response.body).not_to include("Update to 2.32.3", "not officially supported")
 
     expect(response.body).not_to include("<dt>Source</dt>")
 

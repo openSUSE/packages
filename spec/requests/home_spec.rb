@@ -345,7 +345,7 @@ RSpec.describe "Home page" do
     expect(response.body).to include("<h1>Security update for vim</h1>", %(<span class="badge critical">critical</span>), "Fixes 1 CVE",
       "openSUSE-SU-2026:0001-1 · openSUSE Leap 16.0", %(href="/?arch=aarch64&amp;distro=leap-16.0&amp;pkg=vim&amp;q=vim"),
       %(<turbo-frame id="text_advisory_#{vim.id}" target="_top">),
-      %(* <a target="_blank" rel="nofollow noopener" href="https://www.suse.com/security/cve/CVE-2026-1/">CVE-2026-1</a>: crash),
+      %(<li class="depth-0"><a target="_blank" rel="nofollow noopener" href="https://www.suse.com/security/cve/CVE-2026-1/">CVE-2026-1</a>: crash),
       %(src="/changelogs/#{Changelog.first.id}"))
 
     get advisory_path(vim), headers: { "Turbo-Frame" => "text_advisory_#{vim.id}" }
@@ -416,7 +416,7 @@ RSpec.describe "Home page" do
 
     expect(response.body).to include(%(href="/?arch=x86_64&amp;distro=tumbleweed&amp;pkg=vim&amp;q=vim">vim 9.2</a>),
       "openSUSE Tumbleweed ·", ">code 1.99</a>", "vscode ·", %(src="/changelogs/#{Changelog.first.id}"))
-    expect(response.body).not_to include("- Update to 9.2")
+    expect(response.body).not_to include("Update to 9.2")
     expect(response.body.index(">vim 9.2<")).to be < response.body.index(">code 1.99<")
     expect(response.body).not_to include("New versions", "vim-data 9.2", "devel-tool", "leap-tool", "old-tool", "rebuilt-tool")
   end
@@ -440,20 +440,34 @@ RSpec.describe "Home page" do
     expect(response.body.scan("<entry>").size).to eq(1)
   end
 
-  it "shows the changelog of the shown build in a closed section, with links for its references" do
+  it "shows the changelog of the shown build in a closed section, with links for its references and marks for the search words" do
     Distribution.create!(key: "tumbleweed", name: "openSUSE Tumbleweed", position: 0)
     Package.create!(name: "vim", builds: [ { name: "vim", repo: "tw", distro: "tumbleweed", arch: "x86_64", source_rpm: "vim-9.2-1.src.rpm" } ])
     Changelog.create!(repo: "tw", source_rpm: "vim-9.2-1.src.rpm", entries: [ { "author" => "Ann", "date" => Time.utc(2026, 3, 4, 12),
-      "text" => "- Update to 9.2 <b>\n  * bsc#1200001, boo#7, cve-2026-1234\n  * gh#vim/vim#42\n  * see https://example.org/a?b=1&c=2." } ])
+      "text" => "- Update to 9.2 <b>\n  * bsc#1200001, boo#7, cve-2026-1234\n  * gh#vim/vim#42\n  * Vim, neovim\n  * see https://example.org/a?b=1&c=2." } ])
 
     get root_path(q: "vim")
 
-    expect(response.body).to include("<summary>Package Changelog</summary>", %(<time datetime="2026-03-04">2026-03-04</time>), "- Update to 9.2 &lt;b&gt;",
+    expect(response.body).to include("<summary>Package Changelog</summary>", %(<time datetime="2026-03-04">2026-03-04</time>), %(<li class="depth-0">Update to 9.2 &lt;b&gt;</li>),
       %(<a target="_blank" rel="nofollow noopener" href="https://bugzilla.suse.com/show_bug.cgi?id=1200001">bsc#1200001</a>),
       %(href="https://bugzilla.opensuse.org/show_bug.cgi?id=7">boo#7</a>),
       %(href="https://www.suse.com/security/cve/CVE-2026-1234/">cve-2026-1234</a>),
-      %(href="https://github.com/vim/vim/issues/42">gh#vim/vim#42</a>),
-      %(href="https://example.org/a?b=1&amp;c=2">https://example.org/a?b=1&amp;c=2</a>.))
+      %(href="https://github.com/vim/vim/issues/42">gh#<mark>vim</mark>/<mark>vim</mark>#42</a>),
+      "<mark>Vim</mark>, neo<mark>vim</mark>", %(href="https://example.org/a?b=1&amp;c=2">https://example.org/a?b=1&amp;c=2</a>.))
+  end
+
+  it "hides the end of a long changelog entry, but not if it has a search word that is not in the package name" do
+    Distribution.create!(key: "tumbleweed", name: "openSUSE Tumbleweed", position: 0)
+    Package.create!(name: "vim", builds: [ { name: "vim", repo: "tw", distro: "tumbleweed", arch: "x86_64", source_rpm: "vim-9.2-1.src.rpm" } ])
+    Advisory.create!(repo: "tw", advisory_id: "1", references: [ { "type" => "cve", "id" => "CVE-2026-1234" } ], packages: [ { "name" => "vim" } ])
+    Changelog.create!(repo: "tw", source_rpm: "vim-9.2-1.src.rpm", entries: [ { "author" => "Ann", "date" => Time.utc(2026, 3, 4),
+      "text" => "- Update\n#{"  * Fix\n" * 20}  * vim CVE-2026-1234" } ])
+
+    get root_path(q: "vim")
+    expect(response.body).to match(%r{<details class="rest">\s*<summary>7 more lines</summary>})
+
+    get root_path(q: "CVE-2026-1234")
+    expect(response.body).to include(%(<details class="rest" open))
   end
 
   it "shows no changelog section without data" do
@@ -521,7 +535,7 @@ RSpec.describe "Updates feed" do
     expect(response.media_type).to eq("application/atom+xml")
     expect(entries).to eq([ "vim 2.0 · openSUSE Tumbleweed", "curl 2.0 · openSUSE Tumbleweed",
       "Patch advisory: Security update for vim · openSUSE Leap 16.0", "Patch advisory: Recommended update for curl · openSUSE Leap 16.0" ])
-    expect(response.body).to include("- Update to 2.0", "CVE-2026-1", %(href="http://www.example.com/?arch=x86_64&amp;distro=leap-16.0&amp;pkg=vim&amp;q=vim"))
+    expect(response.body).to include("Update to 2.0", "CVE-2026-1", %(href="http://www.example.com/?arch=x86_64&amp;distro=leap-16.0&amp;pkg=vim&amp;q=vim"))
   end
 
   it "filters by distribution and package, and does not change the remembered selection" do

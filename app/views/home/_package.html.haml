@@ -17,9 +17,13 @@
           %h3 Install on
           = form.select :install, @distro_choices.map { [ it.name, it.key ] },
             { selected: @install_distro, disabled: @distro_choices.map(&:key) - @build_distros }, "aria-label": "Distribution"
+      = render "shared/install", name: @package.name, build:, builds: @builds, downloads: [ build ], repositories:, version: true
       - changelog = build.changelog
-      = render "shared/install", name: @package.name, build:, builds: @builds, downloads: [ build ], repositories:,
-        changelog: (changelog if changelog&.entries.present?), version: true
+      - if changelog&.entries.present?
+        -# The search words open the toggle of a long entry, so that it does not hide a CVE number.
+        -# Words in the package name are in most entries, so they do not open it.
+        = render "shared/changelog", changelog:, title: "Package Changelog", words: @words,
+          open_words: @words.reject { @package.name_key.include?(it.downcase) }
     - else
       %p.muted No build for a listed distribution and architecture.
     -# The package page with the description, the files and every version, filtered as the pane is.

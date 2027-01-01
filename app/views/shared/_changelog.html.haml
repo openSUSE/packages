@@ -1,10 +1,11 @@
 -# The entries of a changelog, newest first, in a section that is closed by default.
 -# Sections with the same name close each other. With lazy, Turbo loads the
 -# entries when the section opens, so the changelog needs only its id.
+-# words and open_words are as in shared/list_text, only without lazy.
 %details.more{ name: local_assigns[:name] }
   %summary= title
   - if local_assigns[:lazy]
     = turbo_frame_tag changelog, src: changelog_path(changelog), loading: :lazy, target: "_top" do
       = link_to "Open the changelog", changelog_path(changelog), class: "muted"
   - else
-    = render "shared/changelog_entries", changelog:
+    = render "shared/changelog_entries", changelog:, words: local_assigns.fetch(:words, []), open_words: local_assigns.fetch(:open_words, [])

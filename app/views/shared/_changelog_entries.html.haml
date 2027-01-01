@@ -1,7 +1,9 @@
--# The entries of a changelog, newest first.
+-# The entries of a changelog, newest first. words and open_words are as in shared/list_text.
+- words = local_assigns.fetch(:words, [])
+- open_words = local_assigns.fetch(:open_words, [])
 - changelog.entries.each do |entry|
   %article.entry
-    %p.muted
-      = tag.time(entry["date"].to_date.iso8601, datetime: entry["date"].to_date.iso8601)
-      = entry["author"]
-    %pre= link_references(entry["text"])
+    %p
+      %strong= tag.time(entry["date"].to_date.iso8601, datetime: entry["date"].to_date.iso8601)
+      %span.muted= entry["author"]
+    = render "shared/list_text", text: entry["text"], words:, open_words:

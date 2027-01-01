@@ -1,0 +1,4 @@
+-# Some of the items of a text, as ApplicationHelper#text_items returns them.
+%ul.items
+  - items.each do |depth, text|
+    %li{ class: depth ? "depth-#{depth}" : "plain" }= link_references(text, words)
